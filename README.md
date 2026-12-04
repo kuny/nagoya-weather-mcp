@@ -56,7 +56,6 @@ A day's `source` is `detailed:verbatim` for JMA's published wording or `weekly:c
 - [weather_mcp.py](weather_mcp.py) — MCP server, JMA requests and forecast parsing
 - [test_weather_mcp.py](test_weather_mcp.py) — fixture-based tests
 - [fixtures/](fixtures/) — synthetic JMA responses for offline tests
-- [MuseNote.md](MuseNote.md) — development notes in Japanese
 
 ## Verification
 

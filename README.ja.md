@@ -56,7 +56,6 @@ args = ["/absolute/path/to/nagoya-weather-mcp/weather_mcp.py"]
 - [weather_mcp.py](weather_mcp.py) — MCP サーバー、気象庁データの取得と予報の解析
 - [test_weather_mcp.py](test_weather_mcp.py) — フィクスチャを使ったテスト
 - [fixtures/](fixtures/) — オフラインテスト用の合成レスポンス
-- [MuseNote.md](MuseNote.md) — 開発メモ
 
 ## 実施済み検証
 
