@@ -65,3 +65,7 @@ python3 -B test_weather_mcp.py
 ```
 
 The fixture tests pass and cover date-based merging, suppression of duplicate low temperatures, fallback for unmapped weekly weather codes, overview text and unknown forecast areas. To run the stdio server against the bundled Aichi fixtures, start it from the repository root with `JMA_WEATHER_MCP_FIXTURE_DIR=./fixtures python3 weather_mcp.py`.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
