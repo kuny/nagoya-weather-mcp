@@ -37,7 +37,7 @@ Ask the client “What's the weather in Nagoya over the next three days?” or �
 
 | Parameter | Default | Description |
 | --- | --- | --- |
-| `office` | `"230000"` | JMA forecast office code for both tools. The default is Aichi Prefecture. |
+| `office` | `"230000"` | JMA forecast office code for the forecast and overview tools. The default is Aichi Prefecture. |
 | `area` | `"230010"` | Detailed forecast area code for `weather_forecast`. The default is western Aichi. |
 | `city` | `"51106"` | Temperature observation point code for `weather_forecast`. The default is Nagoya. |
 | `days` | `3` | Number of days to request from `weather_forecast`, including today. Accepts integers from 1 to 7. |
@@ -49,7 +49,9 @@ Pass codes as strings containing digits. For another location, supply the matchi
 - `weather_forecast` returns daily weather, precipitation probabilities and temperatures where available. It joins the detailed and weekly forecasts by date. In the detailed series, a minimum at or above the maximum is discarded. The weekly series can fill missing temperatures for the requested observation point.
 - `weather_overview` returns JMA's published overview in Japanese, with surrounding whitespace trimmed.
 
-A day's `source` is `detailed:verbatim` for JMA's published wording or `weekly:code` for a weather-code reading. Codes outside the lookup table are returned as codes with a note that published wording is unavailable. Both tools include the JMA source URL and the report timestamp. JMA's website uses these endpoints internally and may change them without notice.
+- `weather_open_nowcast` opens the JMA high-resolution precipitation nowcast in the default browser on the Mac running the MCP server. It uses macOS’s `/usr/bin/open` and takes no arguments. Ask your client to “open the JMA rain radar.”
+
+A day's `source` is `detailed:verbatim` for JMA's published wording or `weekly:code` for a weather-code reading. Codes outside the lookup table are returned as codes with a note that published wording is unavailable. The forecast and overview tools include the JMA source URL and the report timestamp. JMA's website uses these endpoints internally and may change them without notice.
 
 ## Project structure
 

@@ -2,11 +2,12 @@
 """jma-weather-mcp — personal, free weather MCP server (stdio, stdlib only).
 
 Reads the Japan Meteorological Agency forecast feed that the JMA website
-itself uses — no API key, no charge — and exposes it as two MCP tools:
+itself uses — no API key, no charge — and provides these MCP tools:
 
   weather_forecast  today..N days for one area, merging the detailed series
                     with the weekly series by date
   weather_overview  the published overview text for the prefecture
+  weather_open_nowcast  open the JMA nowcast map on macOS
 
 The parsing rules come from the Glypha weather-scene experiment
 (workspace/user/files/README.md), which already worked out the feed's
@@ -28,6 +29,7 @@ Usage:
 
 import json
 import os
+import subprocess
 import sys
 import urllib.request
 
@@ -35,6 +37,7 @@ VERSION = "0.1.0"
 FORECAST_URL = "https://www.jma.go.jp/bosai/forecast/data/forecast/{office}.json"
 OVERVIEW_URL = "https://www.jma.go.jp/bosai/forecast/data/overview_forecast/{office}.json"
 AREA_JSON_URL = "https://www.jma.go.jp/bosai/common/const/area.json"
+NOWCAST_URL = "https://www.jma.go.jp/bosai/nowc/"
 
 # Weather-code readings taken from JMA's own published wording in live
 # detailed-series data (e.g. 2026-12-04: code 203 was published as
@@ -200,6 +203,22 @@ def tool_overview(args):
     }
 
 
+def tool_open_nowcast(args):
+    if args:
+        raise ValueError("weather_open_nowcast に引数はありません")
+    if sys.platform != "darwin":
+        raise RuntimeError("weather_open_nowcast は macOS 上でのみ利用できます")
+    try:
+        subprocess.run(
+            ["/usr/bin/open", NOWCAST_URL], check=True, capture_output=True,
+            text=True, timeout=10,
+        )
+    except subprocess.CalledProcessError as e:
+        detail = e.stderr.strip() or f"終了コード {e.returncode}"
+        raise RuntimeError(f"気象庁のナウキャストを開けませんでした（{detail}）") from e
+    return {"opened": True, "url": NOWCAST_URL}
+
+
 TOOLS = [
     {
         "name": "weather_forecast",
@@ -226,9 +245,19 @@ TOOLS = [
             },
         },
     },
+    {
+        "name": "weather_open_nowcast",
+        "description": "気象庁の高解像度降水ナウキャスト（雨雲の動き）を、"
+                       "MCP サーバーを実行している Mac の既定のブラウザで開く。",
+        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+    },
 ]
 
-HANDLERS = {"weather_forecast": tool_forecast, "weather_overview": tool_overview}
+HANDLERS = {
+    "weather_forecast": tool_forecast,
+    "weather_overview": tool_overview,
+    "weather_open_nowcast": tool_open_nowcast,
+}
 
 
 def handle(msg):
@@ -250,7 +279,7 @@ def handle(msg):
             result = HANDLERS[name](params.get("arguments") or {})
             content = [{"type": "text", "text": json.dumps(result, ensure_ascii=False, indent=2)}]
             return {"jsonrpc": "2.0", "id": mid, "result": {"content": content, "isError": False}}
-        except Exception as e:  # unknown tool, bad args, fetch failure
+        except Exception as e:
             return {"jsonrpc": "2.0", "id": mid, "result": {
                 "content": [{"type": "text", "text": "error: %s" % e}], "isError": True}}
     if method.startswith("notifications/"):

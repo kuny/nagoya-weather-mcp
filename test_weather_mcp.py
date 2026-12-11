@@ -10,6 +10,9 @@ import json
 import os
 import subprocess
 import sys
+from unittest.mock import patch
+
+import weather_mcp
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SERVER = os.path.join(HERE, "weather_mcp.py")
@@ -42,7 +45,9 @@ def main():
     out = run_session(reqs)
     by_id = {r["id"]: r for r in out if "id" in r}
     assert by_id[1]["result"]["serverInfo"]["name"] == "jma-weather-mcp"
-    assert [t["name"] for t in by_id[2]["result"]["tools"]] == ["weather_forecast", "weather_overview"]
+    assert [t["name"] for t in by_id[2]["result"]["tools"]] == [
+        "weather_forecast", "weather_overview", "weather_open_nowcast",
+    ]
 
     def payload(resp):
         assert resp["result"]["isError"] is False, resp
@@ -79,6 +84,27 @@ def main():
 
     err = by_id[6]
     assert err["result"]["isError"] is True, err
+
+    nowcast = call(7, "weather_open_nowcast", {})
+    url = "https://www.jma.go.jp/bosai/nowc/"
+    with patch.object(weather_mcp.sys, "platform", "darwin"), patch.object(
+        weather_mcp.subprocess, "run"
+    ) as run:
+        assert payload(weather_mcp.handle(nowcast)) == {"opened": True, "url": url}
+        run.assert_called_once_with(
+            ["/usr/bin/open", url], check=True, capture_output=True, text=True, timeout=10,
+        )
+        run.side_effect = subprocess.CalledProcessError(1, "/usr/bin/open", stderr="launch failed")
+        failure = weather_mcp.handle(nowcast)["result"]
+        assert failure["isError"] is True
+        assert "launch failed" in failure["content"][0]["text"]
+
+    with patch.object(weather_mcp.sys, "platform", "linux"), patch.object(
+        weather_mcp.subprocess, "run"
+    ) as run:
+        assert weather_mcp.handle(nowcast)["result"]["isError"] is True
+        run.assert_not_called()
+
     print("all weather_mcp tests passed")
     print(json.dumps(week["days"][:3], ensure_ascii=False, indent=2))
 
