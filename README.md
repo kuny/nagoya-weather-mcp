@@ -50,6 +50,7 @@ Pass codes as strings containing digits. For another location, supply the matchi
 - `weather_overview` returns JMA's published overview in Japanese, with surrounding whitespace trimmed.
 
 - `weather_open_nowcast` opens the JMA high-resolution precipitation nowcast in the default browser on the Mac running the MCP server. It uses macOS’s `/usr/bin/open` and takes no arguments. Ask your client to “open the JMA rain radar.”
+- `weather_open_live_camera` opens the Nagoya live camera’s YouTube page in the default browser on the Mac running the MCP server. It uses macOS’s `/usr/bin/open` and takes no arguments. Ask your client to “open the Nagoya live camera.”
 
 A day's `source` is `detailed:verbatim` for JMA's published wording or `weekly:code` for a weather-code reading. Codes outside the lookup table are returned as codes with a note that published wording is unavailable. The forecast and overview tools include the JMA source URL and the report timestamp. JMA's website uses these endpoints internally and may change them without notice.
 

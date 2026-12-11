@@ -8,6 +8,7 @@ itself uses — no API key, no charge — and provides these MCP tools:
                     with the weekly series by date
   weather_overview  the published overview text for the prefecture
   weather_open_nowcast  open the JMA nowcast map on macOS
+  weather_open_live_camera  open the Nagoya live camera on macOS
 
 The parsing rules come from the Glypha weather-scene experiment
 (workspace/user/files/README.md), which already worked out the feed's
@@ -38,6 +39,7 @@ FORECAST_URL = "https://www.jma.go.jp/bosai/forecast/data/forecast/{office}.json
 OVERVIEW_URL = "https://www.jma.go.jp/bosai/forecast/data/overview_forecast/{office}.json"
 AREA_JSON_URL = "https://www.jma.go.jp/bosai/common/const/area.json"
 NOWCAST_URL = "https://www.jma.go.jp/bosai/nowc/"
+LIVE_CAMERA_URL = "https://www.youtube.com/watch?v=TJsy_Z7wgPs"
 
 # Weather-code readings taken from JMA's own published wording in live
 # detailed-series data (e.g. 2026-12-04: code 203 was published as
@@ -203,20 +205,28 @@ def tool_overview(args):
     }
 
 
-def tool_open_nowcast(args):
+def open_in_browser(args, tool_name, url, page_name):
     if args:
-        raise ValueError("weather_open_nowcast に引数はありません")
+        raise ValueError(f"{tool_name} に引数はありません")
     if sys.platform != "darwin":
-        raise RuntimeError("weather_open_nowcast は macOS 上でのみ利用できます")
+        raise RuntimeError(f"{tool_name} は macOS 上でのみ利用できます")
     try:
         subprocess.run(
-            ["/usr/bin/open", NOWCAST_URL], check=True, capture_output=True,
+            ["/usr/bin/open", url], check=True, capture_output=True,
             text=True, timeout=10,
         )
     except subprocess.CalledProcessError as e:
         detail = e.stderr.strip() or f"終了コード {e.returncode}"
-        raise RuntimeError(f"気象庁のナウキャストを開けませんでした（{detail}）") from e
-    return {"opened": True, "url": NOWCAST_URL}
+        raise RuntimeError(f"{page_name}を開けませんでした（{detail}）") from e
+    return {"opened": True, "url": url}
+
+
+def tool_open_nowcast(args):
+    return open_in_browser(args, "weather_open_nowcast", NOWCAST_URL, "気象庁のナウキャスト")
+
+
+def tool_open_live_camera(args):
+    return open_in_browser(args, "weather_open_live_camera", LIVE_CAMERA_URL, "名古屋のライブカメラ")
 
 
 TOOLS = [
@@ -251,12 +261,19 @@ TOOLS = [
                        "MCP サーバーを実行している Mac の既定のブラウザで開く。",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
+    {
+        "name": "weather_open_live_camera",
+        "description": "名古屋のライブカメラの YouTube ページを、"
+                       "MCP サーバーを実行している Mac の既定のブラウザで開く。",
+        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+    },
 ]
 
 HANDLERS = {
     "weather_forecast": tool_forecast,
     "weather_overview": tool_overview,
     "weather_open_nowcast": tool_open_nowcast,
+    "weather_open_live_camera": tool_open_live_camera,
 }
 
 

@@ -47,6 +47,7 @@ def main():
     assert by_id[1]["result"]["serverInfo"]["name"] == "jma-weather-mcp"
     assert [t["name"] for t in by_id[2]["result"]["tools"]] == [
         "weather_forecast", "weather_overview", "weather_open_nowcast",
+        "weather_open_live_camera",
     ]
 
     def payload(resp):
@@ -104,6 +105,16 @@ def main():
     ) as run:
         assert weather_mcp.handle(nowcast)["result"]["isError"] is True
         run.assert_not_called()
+
+    camera = call(8, "weather_open_live_camera", {})
+    camera_url = "https://www.youtube.com/watch?v=TJsy_Z7wgPs"
+    with patch.object(weather_mcp.sys, "platform", "darwin"), patch.object(
+        weather_mcp.subprocess, "run"
+    ) as run:
+        assert payload(weather_mcp.handle(camera)) == {"opened": True, "url": camera_url}
+        run.assert_called_once_with(
+            ["/usr/bin/open", camera_url], check=True, capture_output=True, text=True, timeout=10,
+        )
 
     print("all weather_mcp tests passed")
     print(json.dumps(week["days"][:3], ensure_ascii=False, indent=2))

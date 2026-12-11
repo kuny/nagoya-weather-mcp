@@ -50,6 +50,7 @@ args = ["/absolute/path/to/nagoya-weather-mcp/weather_mcp.py"]
 - `weather_overview` は気象庁が発表した概況文を返します。前後の空白は取り除きます。
 
 - `weather_open_nowcast` は、MCP サーバーを実行している Mac の既定のブラウザで、気象庁の高解像度降水ナウキャスト（雨雲の動き）を開きます。macOS の `/usr/bin/open` を使い、引数は不要です。クライアントで「気象庁の雨雲レーダーを開いて」と指定できます。
+- `weather_open_live_camera` は、MCP サーバーを実行している Mac の既定のブラウザで、名古屋のライブカメラの YouTube ページを開きます。macOS の `/usr/bin/open` を使い、引数は不要です。クライアントで「名古屋のライブカメラを開いて」と指定できます。
 
 日ごとの `source` は、気象庁の発表文なら `detailed:verbatim`、天気コードからの読み替えなら `weekly:code` です。対応表にないコードは「天気コード NNN（発表文なし）」と表示します。予報と概況の返り値に気象庁の出典 URL と発表時刻が含まれます。取得先は気象庁サイトの内部エンドポイントで、予告なく変更される場合があります。
 
